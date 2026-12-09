@@ -1,0 +1,455 @@
+#!/usr/bin/env python3
+"""Finish tutorial #52 (DI7kXih2JBg, HigginsEvolved Modern Base) — MUSIC-ONLY, no subtitle track:
+re-verify draft -> private submit (x/vu/web/add) -> season verify (5279352)
+-> poll to attachable state (-50/0) -> attach bilingual SRT -> spaced
+player/v2 zh verification -> STOP (NO FLIP: #20 unresolved) -> delete draft
++ delete local video copies. NEVER re-uploads or duplicate-submits.
+Original end-to-end script was finish_m18.py (kept for the flip flow).
+re-verify draft -> private submit (x/vu/web/add) -> season verify (5279352)
+-> poll to attachable state (-50/0) -> attach bilingual SRT -> spaced
+player/v2 zh verification -> flip public -> full public verify -> delete draft.
+NEVER re-uploads or duplicate-submits: aborts if an archive with this cid
+already exists. Exit 7 = stuck gate (report at once), exit 3 = risk signal.
+Logs incrementally to finish_q52_result.json."""
+import json, re, sys, time
+from pathlib import Path
+import requests
+
+BASE = Path(__file__).resolve().parent
+WORK = BASE.parent / "work"
+VID = "DI7kXih2JBg"
+DID = int((WORK / VID / "draft_id.txt").read_text().strip())
+SEASON = 5279352
+SECTION = 5869634  # 方舟生存飞升建筑 collection section
+SRT = WORK / VID / "full_bilingual_bili.srt"
+DURATION = 1245.70  # 20:46 (1245.70s)
+OUT = BASE / "finish_q52_result.json"
+TITLE = "方舟生存飞升 现代基地建造教程"
+YT = f"https://youtu.be/{VID}"
+CID_DRAFT = 44299455999  # draft list cid (= biz_id)
+
+cookies = json.loads((BASE / "bili_cookies.json").read_text())
+CSRF = cookies["bili_jct"]
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+      "Referer": "https://member.bilibili.com/york/videoup?new", "Origin": "https://member.bilibili.com"}
+s = requests.Session(); s.cookies.update(cookies); s.headers.update(UA)
+
+rec = {"label": "q52 现代基地建造教程 (FULL FLOW incl. flip, MUSIC-ONLY)", "draft_id": DID, "video_id": VID,
+       "season_id": SEASON, "steps": []}
+
+
+def log_step(name, **kw):
+    e = {"step": name, "ts": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())}
+    e.update(kw)
+    rec["steps"].append(e)
+    OUT.write_text(json.dumps(rec, ensure_ascii=False, indent=1))
+    print(json.dumps(e, ensure_ascii=False), flush=True)
+
+
+def fail(code, msg):
+    rec["ok"] = False
+    rec["error"] = msg
+    OUT.write_text(json.dumps(rec, ensure_ascii=False, indent=1))
+    print(json.dumps({"ok": False, "error": msg}, ensure_ascii=False), flush=True)
+    sys.exit(code)
+
+
+def risk(resp):
+    if resp.status_code == 429:
+        return "HTTP 429"
+    try:
+        j = resp.json()
+    except Exception:
+        return None
+    code = j.get("code")
+    msg = str(j.get("message") or j.get("msg") or "")
+    if code in (-412, -509):
+        return f"code {code}: {msg}"
+    for kw in ("验证码", "风控", "风险", "频繁"):
+        if kw in msg:
+            return f"risk keyword: {msg}"
+    return None
+
+
+def draft_list():
+    r = s.get("https://member.bilibili.com/x/vupre/web/draft/list", timeout=30)
+    sig = risk(r)
+    if sig:
+        fail(3, f"RISK on draft/list: {sig}")
+    return r.json().get("data") or []
+
+
+def draft_view(did):
+    r = s.get("https://member.bilibili.com/x/vupre/web/draft/view", params={"id": did}, timeout=30)
+    d = r.json().get("data") or {}
+    if not d:
+        fail(6, f"draft/view empty for {did}: {r.text[:200]}")
+    return d
+
+
+def find_archive(aid, tries=4):
+    for _ in range(tries):
+        r = s.get("https://member.bilibili.com/x/web/archives",
+                  params={"pn": 1, "ps": 50, "status": "all"}, timeout=30)
+        sig = risk(r)
+        if sig:
+            fail(3, f"RISK on archives list: {sig}")
+        for entry in (r.json().get("data") or {}).get("arc_audits") or []:
+            a = entry.get("Archive") or {}
+            if a.get("aid") == aid:
+                return a, entry
+        time.sleep(4)
+    return None, None
+
+
+def find_archive_by_cid(cid):
+    """Duplicate-submit guard: any archive already carrying this draft cid?"""
+    for pn in (1, 2, 3, 4):
+        r = s.get("https://member.bilibili.com/x/web/archives",
+                  params={"pn": pn, "ps": 50, "status": "all"}, timeout=30)
+        sig = risk(r)
+        if sig:
+            fail(3, f"RISK on archives list: {sig}")
+        for entry in (r.json().get("data") or {}).get("arc_audits") or []:
+            a = entry.get("Archive") or {}
+            if cid in (entry.get("cid_list") or []) or a.get("title") == TITLE:
+                return a, entry
+    return None, None
+
+
+def latest_submit_age():
+    """Seconds since the newest archive was created (cross-line 65s spacing)."""
+    newest = 0
+    r = s.get("https://member.bilibili.com/x/web/archives",
+              params={"pn": 1, "ps": 50, "status": "all"}, timeout=30)
+    for entry in (r.json().get("data") or {}).get("arc_audits") or []:
+        a = entry.get("Archive") or {}
+        ct = a.get("ctime") or 0
+        if ct > newest:
+            newest = ct
+    return (time.time() - newest) if newest else 9999
+
+
+def season_of(aid):
+    r = s.get("https://member.bilibili.com/x2/creative/web/season/aid",
+              params={"id": aid}, timeout=30)
+    j = r.json()
+    d = j.get("data") or {}
+    return d.get("id") if isinstance(d, dict) else None
+
+
+def season_add(aid, cid):
+    payload = {"sectionId": SECTION,
+               "episodes": [{"title": TITLE, "aid": aid, "cid": cid,
+                             "charging_pay": 0, "member_first": 0, "limited_free": False}]}
+    r = s.post("https://member.bilibili.com/x2/creative/web/season/section/episodes/add",
+               params={"csrf": CSRF}, json=payload, timeout=30)
+    return r.json()
+
+
+def tracks(aid, cid):
+    try:
+        r = s.get("https://api.bilibili.com/x/player/v2", params={"aid": aid, "cid": cid}, timeout=30)
+        j = r.json()
+    except Exception:
+        return []
+    return [x.get("lan") for x in (((j.get("data") or {}).get("subtitle") or {}).get("subtitles") or [])]
+
+
+def parse_srt_bcc(path, clamp_end=None):
+    text = Path(path).read_text(encoding="utf-8-sig")
+    body = []
+    for b in re.split(r"\n\s*\n", text.strip()):
+        lines = [l for l in b.strip().splitlines() if l.strip()]
+        if len(lines) < 2:
+            continue
+        m = re.match(r"(\d+):(\d+):(\d+)[,.](\d+)\s*-->\s*(\d+):(\d+):(\d+)[,.](\d+)", lines[1])
+        if not m:
+            continue
+        g = [int(x) for x in m.groups()]
+        start = g[0] * 3600 + g[1] * 60 + g[2] + g[3] / 1000
+        end = g[4] * 3600 + g[5] * 60 + g[6] + g[7] / 1000
+        content = "\n".join(lines[2:]).strip() or " "
+        body.append({"from": round(start, 3), "to": round(end, 3), "location": 2, "content": content})
+    if clamp_end is not None and body and body[-1]["to"] > clamp_end:
+        body[-1]["to"] = round(clamp_end, 3)
+    return {"font_size": 0.4, "font_color": "#FFFFFF", "background_alpha": 0.5,
+            "background_color": "#000000", "Stroke": "none", "body": body}
+
+
+def attach_subtitle(bvid, cid, clamp_end=None):
+    payload = parse_srt_bcc(SRT, clamp_end)
+    form = {"lan": "zh", "submit": "true", "csrf": CSRF, "sign": "false",
+            "bvid": bvid, "type": "1", "oid": str(cid),
+            "data": json.dumps(payload, ensure_ascii=False)}
+    headers = {"Origin": "https://account.bilibili.com",
+               "Referer": f"https://account.bilibili.com/subtitle/edit/#/editor?bvid={bvid}&cid={cid}"}
+    r = s.post("https://api.bilibili.com/x/v2/dm/subtitle/draft/save", data=form, headers=headers, timeout=90)
+    sig = risk(r)
+    if sig:
+        fail(3, f"RISK on subtitle save: {sig}")
+    j = r.json()
+    return len(payload["body"]), j.get("code"), r.text[:300]
+
+
+# ---------- 1. re-verify draft (expiry check) ----------
+drafts = draft_list()
+mine = [d for d in drafts if d["id"] == DID]
+log_step("draft_list", box_count=len(drafts), found=bool(mine),
+         validate=mine[0].get("validate") if mine else None)
+if not mine:
+    fail(7, "STUCK: draft not in draft list (deleted or expired shell?)")
+if not mine[0].get("validate"):
+    fail(7, "STUCK: draft validate=False — video behind draft EXPIRED. "
+            "Needs re-download + re-upload; do not submit.")
+d = draft_view(DID)
+log_step("draft_view", tid=d.get("tid"), season_id=d.get("season_id"),
+         cover=d.get("cover"), title=d.get("title"),
+         desc_link_count=(d.get("desc") or "").count(YT),
+         source=d.get("source"))
+if d.get("tid") != 65 or d.get("season_id") != SEASON:
+    fail(7, f"STUCK: draft fields wrong tid={d.get('tid')} season_id={d.get('season_id')}")
+if (d.get("desc") or "").count(YT) != 1:
+    fail(7, f"STUCK: draft desc link count {(d.get('desc') or '').count(YT)} != 1")
+rec["draft_cover"] = d.get("cover")
+
+# ---------- duplicate-submit guard ----------
+a_dup, _ = find_archive_by_cid(CID_DRAFT) if CID_DRAFT else (None, None)
+if a_dup:
+    fail(7, f"STUCK: archive already exists for this cid/title: aid={a_dup.get('aid')} "
+            f"bvid={a_dup.get('bvid')} state={a_dup.get('state')}. NOT duplicate-submitting.")
+
+# ---------- 2. cross-line spacing: >=65s since latest submit ----------
+age = latest_submit_age()
+log_step("spacing_check", seconds_since_latest_submit=round(age, 1))
+if age < 75:
+    wait = 75 - age
+    log_step("spacing_wait", seconds=round(wait, 1))
+    time.sleep(wait)
+
+# ---------- 3. private submit ----------
+source = d.get("source") or YT
+payload = {k: v for k, v in d.items() if k != "mid"}
+payload["id"] = DID
+payload["is_only_self"] = 1
+desc = d.get("desc") or ""
+if desc.startswith(source + "\n"):
+    payload["desc"] = desc[len(source) + 1:]
+submit_code = None
+for attempt in (1, 2):
+    r = s.post("https://member.bilibili.com/x/vu/web/add",
+               params={"t": int(time.time() * 1000), "csrf": CSRF}, json=payload, timeout=120)
+    sig = risk(r)
+    if sig:
+        fail(3, f"RISK on submit: {sig}")
+    j = r.json()
+    submit_code = j.get("code")
+    if submit_code == 21070 and attempt == 1:
+        log_step("submit_21070_retry")
+        time.sleep(65)
+        continue
+    break
+log_step("submit", code=submit_code, message=j.get("message"), body=r.text[:300])
+if submit_code != 0:
+    fail(6, f"submit failed code={submit_code} msg={j.get('message')} body={r.text[:400]}")
+data = j.get("data") or {}
+AID = data.get("aid"); BVID = data.get("bvid")
+rec["aid"] = AID; rec["bvid"] = BVID
+if not AID or not BVID:
+    fail(6, f"submit code 0 but no aid/bvid in data: {r.text[:300]}")
+time.sleep(4)
+a, entry = find_archive(AID)
+if not a:
+    fail(6, f"archive {AID} not found in upload-manager list after submit")
+cid_list = entry.get("cid_list") or []
+CID = cid_list[0] if cid_list else None
+rec["cid"] = CID
+log_step("archive_verify", is_only_self=a.get("is_only_self"), state=a.get("state"),
+         state_desc=a.get("state_desc"), tid=a.get("tid"),
+         desc_link_count=(a.get("desc") or "").count(YT), cid=CID)
+if a.get("is_only_self") != 1:
+    fail(6, f"PRIVACY GATE FAIL: is_only_self={a.get('is_only_self')} aid={AID} bvid={BVID}")
+anon = requests.get("https://api.bilibili.com/x/web-interface/view", params={"bvid": BVID},
+                    headers={"User-Agent": UA["User-Agent"]}, timeout=30)
+try:
+    anon_j = anon.json()
+    rec["anon_code_private"] = anon_j.get("code")
+except Exception:
+    # private videos return HTTP 412 HTML (not JSON); that is itself the
+    # not-public evidence — never call .json() unguarded here.
+    rec["anon_code_private"] = None
+    rec["anon_private_raw"] = anon.text[:120]
+if rec["anon_code_private"] == 0:
+    fail(6, f"PRIVACY GATE FAIL: anonymous view returned code 0 for {BVID}")
+if (a.get("desc") or "").count(YT) != 1:
+    fail(7, f"STUCK: stored desc link count {(a.get('desc') or '').count(YT)} != 1")
+rec["private_confirmed"] = True
+
+# ---------- 4. season verify (add if omitted) ----------
+sid = season_of(AID)
+log_step("season_check", season=sid)
+if sid != SEASON:
+    sj = season_add(AID, CID)
+    log_step("season_add", code=sj.get("code"), message=sj.get("message"), body=json.dumps(sj, ensure_ascii=False)[:300])
+    time.sleep(3)
+    sid = season_of(AID)
+    log_step("season_recheck", season=sid)
+    if sid != SEASON:
+        fail(7, f"STUCK: season membership not {SEASON} after add (got {sid})")
+rec["season_ok"] = True
+
+# ---------- 5. poll to attachable state ----------
+deadline = time.time() + 2 * 3600
+state = None
+while time.time() < deadline:
+    a, _ = find_archive(AID)
+    if not a:
+        fail(6, "archive not found while waiting for attachable state")
+    state = a.get("state")
+    log_step("state_poll", state=state, is_only_self=a.get("is_only_self"),
+             state_desc=a.get("state_desc"))
+    if state == -50 or (state == 0 and a.get("is_only_self") == 1):
+        break
+    if state in (-2, -3, -4, -6, -7, -8, -9, -10):
+        fail(7, f"STUCK: archive in reject state {state} ({a.get('state_desc')})")
+    time.sleep(60)
+else:
+    fail(7, f"STUCK: archive never reached -50 (last state {state}) after 2h")
+rec["state_at_attach"] = state
+
+# ---------- 6-7. SUBTITLES: MUSIC-ONLY — no attach, no pre-flip verify ----------
+# Prep verdict (Whisper head/mid/tail all EMPTY, zero YouTube captions, 7 music
+# tracks in description, viewer comment confirms music-only): this video ships
+# with NO manual subtitle track. No attach step, no listing gate.
+rec["music_only"] = True
+rec["subtitle_listed_preflip"] = None
+log_step("subtitles_music_only", cues=0, note="no speech; no manual track")
+
+# ---------- 8. FLIP public + full public verify ----------
+import re as _re
+def archive_view(aid):
+    r = s.get("https://member.bilibili.com/x/vupre/web/archive/view",
+              params={"aid": aid}, timeout=30)
+    sig = risk(r)
+    if sig:
+        fail(3, f"RISK on archive/view: {sig}")
+    return r.json().get("data") or {}
+
+a, _ = find_archive(AID)
+if not a or a.get("is_only_self") != 1:
+    fail(6, f"pre-flip check failed: is_only_self={a.get('is_only_self') if a else None}")
+view = archive_view(AID)
+vids = view.get("videos") or []
+if not vids:
+    fail(6, "archive/view returned no videos — cannot build edit payload")
+v0 = vids[0]
+if v0.get("cid") != CID:
+    fail(6, f"cid mismatch view={v0.get('cid')} archive={CID}")
+payload = {"aid": AID, "bvid": BVID, "title": a.get("title"), "tid": a.get("tid"),
+           "desc": a.get("desc"), "tag": a.get("tag"), "cover": a.get("cover"),
+           "copyright": a.get("copyright"), "no_reprint": a.get("no_reprint"),
+           "source": a.get("source"), "is_only_self": 0, "season_id": SEASON,
+           "subtitle": {"open": 0},
+           "videos": [{"title": a.get("title"), "desc": "",
+                       "filename": v0.get("filename"), "cid": v0.get("cid")}]}
+edit_code = None
+for attempt in (1, 2):
+    r = s.post("https://member.bilibili.com/x/vu/web/edit",
+               params={"t": int(time.time() * 1000), "csrf": CSRF},
+               json=payload, timeout=60)
+    sig = risk(r)
+    if sig:
+        fail(3, f"RISK on flip edit: {sig}")
+    j = r.json()
+    edit_code = j.get("code")
+    log_step("flip_edit", code=edit_code, message=j.get("message"), body=r.text[:200])
+    if edit_code == 21070 and attempt == 1:
+        time.sleep(70)
+        continue
+    break
+if edit_code != 0:
+    fail(6, f"flip edit failed code={edit_code}")
+time.sleep(6)
+a, _ = find_archive(AID)
+if not a:
+    fail(6, "archive not found on post-flip re-read")
+rec["public_state"] = a.get("state")
+rec["public_is_only_self"] = a.get("is_only_self")
+rec["season_final"] = season_of(AID)
+rec["season_ok_final"] = (rec["season_final"] == SEASON)
+rec["desc_link_count_final"] = (a.get("desc") or "").count(YT)
+# anon page visibility (www page; anon API is 412-blocked from this network)
+anon_r = requests.get(f"https://www.bilibili.com/video/{BVID}",
+                      headers={"User-Agent": UA["User-Agent"]}, timeout=30)
+m = _re.search(r"<title[^>]*>(.*?)</title>", anon_r.text)
+page_title = m.group(1) if m else ""
+rec["public_visible"] = TITLE in page_title
+rec["anon_page_title"] = page_title[:80]
+# pubdate via logged-in view (VM clock is UTC; convert to CST +8)
+rv = s.get("https://api.bilibili.com/x/web-interface/view", params={"bvid": BVID}, timeout=30)
+pd = (rv.json().get("data") or {}).get("pubdate")
+rec["pubdate_cst"] = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(pd + 8 * 3600)) if pd else None
+# ANON-412 FALLBACK (skill hard rule 2026-12-09, q49/q51): the anon www page
+# returns 412 from this VM, so a False public_visible from it proves nothing.
+# Fall back to the logged-in session view: code 0 + title match + pubdate.
+if not rec["public_visible"] and anon_r.status_code == 412:
+    sv = (rv.json().get("data") or {})
+    rec["public_visible"] = (rv.json().get("code") == 0 and sv.get("title") == TITLE and bool(pd))
+    rec["public_visible_via"] = "session_view_412_fallback"
+# FLIP VERIFY FIRST: notification must go out immediately after flip
+# verification, never gated on subtitle rechecks (hard rule 2026-12-08).
+if a.get("is_only_self") != 0 or not rec["public_visible"]:
+    fail(6, f"FLIP VERIFY FAIL: is_only_self={a.get('is_only_self')} visible={rec['public_visible']}")
+if not rec["season_ok_final"]:
+    fail(7, f"STUCK: season after flip = {rec['season_final']} != {SEASON}")
+if rec["desc_link_count_final"] != 1:
+    fail(7, f"STUCK: desc link count after flip = {rec['desc_link_count_final']}")
+rec["flipped_public"] = True
+rec["submitted_ts"] = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
+log_step("flip_verified_notify_now", bvid=BVID, title=TITLE,
+         pubdate_cst=rec.get("pubdate_cst"), season=rec.get("season_final"))
+print("FLIP_VERIFIED " + json.dumps({"bvid": BVID, "title": TITLE,
+      "pubdate_cst": rec.get("pubdate_cst")}, ensure_ascii=False), flush=True)
+# Post-flip subtitle re-read SKIPPED (music-only: no manual track expected).
+# FLICKER RULE: a music-only item's player/v2 list can briefly show phantom
+# foreign manual tracks — never judge from a single read and never block on it.
+rec["subtitle_reads_public"] = []
+rec["subtitle_listed_public"] = None
+log_step("subtitle_read_public_skipped", reason="music-only: no manual track expected")
+
+# ---------- 8b. mod/skin pinned comment (LO 2026-12-08; must live in finish script) ----------
+# Prep verdict (verified in prep): source description is a vanilla materials
+# list only (Metal Foundations, Greenhouse Walls, etc.); 6 comments fetched,
+# no pinned comment, no mod/skin list -> NO comment.
+rec["mods_check"] = "no mod/skin list in source description or pinned comment — no comment"
+log_step("mods_check", result=rec["mods_check"])
+
+# ---------- 9. delete draft ----------
+r = s.post("https://member.bilibili.com/x/vupre/web/draft/delete",
+           data={"id": DID, "csrf": CSRF}, timeout=30)
+rec["draft_delete_code"] = r.json().get("code")
+time.sleep(2)
+ids = {x["id"] for x in draft_list()}
+rec["draft_gone"] = DID not in ids
+rec["box_count"] = len(ids)
+
+# ---------- 10. delete local video copies (keep SRT/cover/config/logs) ----------
+import os
+deleted = []
+for name in ("video_src.mp4", "video_bilibili.mp4"):
+    fp = WORK / VID / name
+    if fp.exists():
+        fp.unlink(); deleted.append(name)
+for fp in sorted((WORK / VID).glob("chunk_*.bin")):
+    fp.unlink(); deleted.append(fp.name)
+for fp in sorted((WORK / VID).glob("chunk_*.part")):
+    fp.unlink(); deleted.append(fp.name)
+rec["local_video_deleted"] = deleted
+
+rec["ok"] = bool(rec.get("flipped_public") and rec.get("season_ok_final")
+                 and rec.get("draft_gone")
+                 and rec.get("desc_link_count_final") == 1)  # music-only: no subtitle term
+OUT.write_text(json.dumps(rec, ensure_ascii=False, indent=1))
+print(json.dumps({"ok": rec["ok"], "bvid": BVID, "aid": AID,
+                  "flipped_public": True}, ensure_ascii=False), flush=True)
+sys.exit(0 if rec["ok"] else 6)

@@ -1,0 +1,288 @@
+{
+ "audit_date": "2026-12-09",
+ "scope": "published 2026-12-07..2026-12-09, tutorials #40-#52 + other-type #18-#27 (23 items)",
+ "summary": {
+  "total": 23,
+  "with_list_pinned": 5,
+  "no_list": 18,
+  "missing_pinned": 0,
+  "posted_now": 0
+ },
+ "items": [
+  {
+   "label": "#40",
+   "bvid": "BV1HikUzwEiZ",
+   "source_id": "ZW16TeTl5HY",
+   "title": "失落殖民地全能综合基地",
+   "aid": 117742602690529,
+   "source_list": true,
+   "pinned_present": true,
+   "live_pin_rpid": 322561636305,
+   "action": "already present (backfill 2026-12-08, rpid 322561636305)"
+  },
+  {
+   "label": "#41",
+   "bvid": "BV1kekUzaETE",
+   "source_id": "YpGaBzgLuQc",
+   "title": "现代A型全能泰克基地",
+   "aid": 117742619329327,
+   "source_list": true,
+   "pinned_present": true,
+   "live_pin_rpid": 322561748961,
+   "action": "already present (backfill 2026-12-08, rpid 322561748961)"
+  },
+  {
+   "label": "#42",
+   "bvid": "BV1stkUzqEYH",
+   "source_id": "qobIFJpA9I0",
+   "title": "水围栏",
+   "aid": 117742955005566,
+   "source_list": false,
+   "pinned_present": false,
+   "live_pin_rpid": null,
+   "action": "none needed"
+  },
+  {
+   "label": "#43",
+   "bvid": "BV1KmkSzkEMt",
+   "source_id": "-ZPKL1oDVsA",
+   "title": "哥特式联排别墅",
+   "aid": 117743961507216,
+   "source_list": false,
+   "pinned_present": false,
+   "live_pin_rpid": null,
+   "action": "none needed — 'no mods needed!' in source desc"
+  },
+  {
+   "label": "#44",
+   "bvid": "BV1JHkSz8EPJ",
+   "source_id": "WmaixVYA1WE",
+   "title": "维多利亚科幻中型基地",
+   "aid": 117744179617380,
+   "source_list": true,
+   "pinned_present": true,
+   "live_pin_rpid": 322561426449,
+   "action": "already present (backfill 2026-12-08, rpid 322561426449)"
+  },
+  {
+   "label": "#45",
+   "bvid": "BV1grkSz2ELq",
+   "source_id": "qYFhH7zIuQc",
+   "title": "精灵庄园",
+   "aid": 117744297055585,
+   "source_list": true,
+   "pinned_present": true,
+   "live_pin_rpid": 326404540000,
+   "action": "already present (backfill 2026-12-08, rpid 326404540000)"
+  },
+  {
+   "label": "#46",
+   "bvid": "BV1QekfzGEx7",
+   "source_id": "e8H3yn3fWj8",
+   "title": "哥特式大教堂",
+   "aid": 117749145673032,
+   "source_list": false,
+   "pinned_present": false,
+   "live_pin_rpid": null,
+   "action": "none needed — source pinned comment is a vanilla structure list only"
+  },
+  {
+   "label": "#47",
+   "bvid": "BV1gokZzBEch",
+   "source_id": "VTgNZsMU7Jg",
+   "title": "失落殖民地前哨基地",
+   "aid": 117749279890147,
+   "source_list": false,
+   "pinned_present": false,
+   "live_pin_rpid": null,
+   "action": "none needed — vanilla materials list only"
+  },
+  {
+   "label": "#48",
+   "bvid": "BV1VmkZzyEBQ",
+   "source_id": "wqpP9qihSaE",
+   "title": "悬挂橡果树屋基地",
+   "aid": 117749716091291,
+   "source_list": true,
+   "pinned_present": true,
+   "live_pin_rpid": 322574702785,
+   "action": "already present (finish flow 2026-12-08, rpid 322574702785)"
+  },
+  {
+   "label": "#49",
+   "bvid": "BV1kqCFzFEHQ",
+   "source_id": "XWKzSnj3N7M",
+   "title": "无畏龙平台鞍基地",
+   "aid": 117750404026787,
+   "source_list": false,
+   "pinned_present": false,
+   "live_pin_rpid": null,
+   "action": "none needed — source pinned comment is a vanilla structure list only"
+  },
+  {
+   "label": "#50",
+   "bvid": "BV152CazVEo1",
+   "source_id": "-zNIiFXEBmo",
+   "title": "精灵传送信标凉亭",
+   "aid": 117753507743369,
+   "source_list": false,
+   "pinned_present": false,
+   "live_pin_rpid": null,
+   "action": "none needed — source pinned comment is a vanilla structure list only"
+  },
+  {
+   "label": "#51",
+   "bvid": "BV1ZxCvzWEpB",
+   "source_id": "cQ_7_kdaV8E",
+   "title": "精灵高塔",
+   "aid": 117754178832178,
+   "source_list": false,
+   "pinned_present": false,
+   "live_pin_rpid": null,
+   "action": "none needed — source pinned comment is a vanilla structure list only"
+  },
+  {
+   "label": "#52",
+   "bvid": "BV1JFCezWEHW",
+   "source_id": "DI7kXih2JBg",
+   "title": "现代基地",
+   "aid": 117754850051558,
+   "source_list": false,
+   "pinned_present": false,
+   "live_pin_rpid": null,
+   "action": "none needed — vanilla materials list only"
+  },
+  {
+   "label": "o18",
+   "bvid": "BV1rikUzcE9n",
+   "source_id": "1J6FkfIKDF0",
+   "title": "建造挑战赛·2",
+   "aid": 117742602558127,
+   "source_list": false,
+   "pinned_present": false,
+   "live_pin_rpid": null,
+   "action": "none needed"
+  },
+  {
+   "label": "o19",
+   "bvid": "BV193kUz7EFG",
+   "source_id": "GroKRnnLWvo",
+   "title": "建造挑战赛·3",
+   "aid": 117742870994319,
+   "source_list": false,
+   "pinned_present": false,
+   "live_pin_rpid": null,
+   "action": "none needed"
+  },
+  {
+   "label": "o20",
+   "bvid": "BV1LbkSzREK8",
+   "source_id": "fDz-u5Ve1R0",
+   "title": "每个玩家都会经历的10个肾上腺素时刻",
+   "aid": 117744162832646,
+   "source_list": false,
+   "pinned_present": false,
+   "live_pin_rpid": null,
+   "action": "none needed"
+  },
+  {
+   "label": "o21",
+   "bvid": "BV1xakDzkEaF",
+   "source_id": "2byYn7NdBTE",
+   "title": "Etholdir组织了建造挑战赛",
+   "aid": 117743743538457,
+   "source_list": false,
+   "pinned_present": false,
+   "live_pin_rpid": null,
+   "action": "none needed"
+  },
+  {
+   "label": "o22",
+   "bvid": "BV1ZAkDzhEzi",
+   "source_id": "Z-oeQBR8afI",
+   "title": "创世纪20个最佳建家点",
+   "aid": 117743995062660,
+   "source_list": false,
+   "pinned_present": false,
+   "live_pin_rpid": null,
+   "action": "none needed — source pinned comment is a subscribe plug only"
+  },
+  {
+   "label": "o23",
+   "bvid": "BV1DqkfzgEq8",
+   "source_id": "66ynimMgRqA",
+   "title": "Etholdir组织了孤岛重制版建造挑战赛",
+   "aid": 117749179225346,
+   "source_list": false,
+   "pinned_present": false,
+   "live_pin_rpid": null,
+   "action": "none needed"
+  },
+  {
+   "label": "o24",
+   "bvid": "BV1nJCczhEhw",
+   "source_id": "DdQ2MOk4ViQ",
+   "title": "创世纪18个PVE建家点",
+   "aid": 117750202703685,
+   "source_list": false,
+   "pinned_present": false,
+   "live_pin_rpid": null,
+   "action": "none needed"
+  },
+  {
+   "label": "o25",
+   "bvid": "BV1dsCYzjE9B",
+   "source_id": "4SjJvjGvgsw",
+   "title": "创世纪26个洞穴",
+   "aid": 117753423857118,
+   "source_list": false,
+   "pinned_present": false,
+   "live_pin_rpid": null,
+   "action": "none needed"
+  },
+  {
+   "label": "o26",
+   "bvid": "BV1LUCezSE4M",
+   "source_id": "SCUGZrnwOPw",
+   "title": "Bjarnheim 25个基地点位",
+   "aid": 117754313049411,
+   "source_list": false,
+   "pinned_present": false,
+   "live_pin_rpid": null,
+   "action": "none needed"
+  },
+  {
+   "label": "o27",
+   "bvid": "BV1LRCizWEWH",
+   "source_id": "nBRlNbMxvi8",
+   "title": "创世纪50个建家点",
+   "aid": 117755151915124,
+   "source_list": false,
+   "pinned_present": false,
+   "live_pin_rpid": null,
+   "action": "none needed"
+  }
+ ],
+ "candidates_readonly": [
+  {
+   "label": "cand-cliffans",
+   "source_id": "s7njP2ajHuk",
+   "source_list": true,
+   "note": "trailer for the mod itself; description links the featured mod. Post at publish time per the showcased-mod precedent.",
+   "prepared_comment_text": "原视频使用的模组/皮肤清单（来自原作者）：\n- The Rogue Tide Mod: https://bit.ly/49Gpo77"
+  },
+  {
+   "label": "cand-bey20mods",
+   "source_id": "R7tStYNoze4",
+   "source_list": true,
+   "note": "full 20-mod list with CurseForge links in description. Post at publish time.",
+   "prepared_comment_text": "原视频使用的模组/皮肤清单（来自原作者）：\n- Drive Storage Networks: https://www.curseforge.com/ark-survival-ascended/mods/drive-storage-networks\n- Fast Swimming: https://www.curseforge.com/ark-survival-ascended/mods/fast-swimming\n- Clear Screen: https://www.curseforge.com/ark-survival-ascended/mods/clear-screen\n- Better Inventory: https://www.curseforge.com/ark-survival-ascended/mods/better-inventory\n- MeChibi: https://www.curseforge.com/ark-survival-ascended/mods/mechibi\n- ClearSight HUD: https://www.curseforge.com/ark-survival-ascended/mods/clearsight-hud\n- Mine Under The ARK: https://www.curseforge.com/ark-survival-ascended/mods/mine-under-the-ark\n- Logistics Networks: https://www.curseforge.com/ark-survival-ascended/mods/logistics-networks\n- NPC Auto Base Builders: https://www.curseforge.com/ark-survival-ascended/mods/npc-auto-base-builders\n- Better Pause UI & More: https://www.curseforge.com/ark-survival-ascended/mods/better-pause-ui-more\n- Alfa Oceanic Platforms: https://www.curseforge.com/ark-survival-ascended/mods/alfaoceanicplataforms\n- Mouse Saver: https://www.curseforge.com/ark-survival-ascended/mods/mouse-saver-easy-dino-attacks\n- Glyph Transformations: https://www.curseforge.com/ark-survival-ascended/mods/glyph-transformations\n- Awesome Teleporters: https://www.curseforge.com/ark-survival-ascended/mods/awesometeleporters\n- Amazing Replicator: https://www.curseforge.com/ark-survival-ascended/mods/amazing-replicator\n- Dino Revival Chamber: https://www.curseforge.com/ark-survival-ascended/mods/dino-revival-chamber\n- HUD Stuff Durability: https://www.curseforge.com/ark-survival-ascended/mods/hud-stuff-durability\n- Randi's Cooking And Kitchen Mod: https://www.curseforge.com/ark-survival-ascended/mods/randis-cooking-and-kitchen-mod\n- TEK Solo Farmer: https://www.curseforge.com/ark-survival-ascended/mods/rivalark-tek-solo-farmer\n- Spawn Blocker: https://www.curseforge.com/ark-survival-ascended/mods/spawn-blocker"
+  },
+  {
+   "label": "cand-dragontopia",
+   "source_id": "nU-zwwVq_a0",
+   "source_list": false,
+   "note": "no mod/skin list in description or pinned comment. No comment at publish."
+  }
+ ]
+}

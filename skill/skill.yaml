@@ -1,0 +1,22 @@
+name: youtube_to_bilibili_repost
+title: YouTube to Bilibili Reposts
+description: Carry a YouTube ARK video to Bilibili with Chinese subtitles and the account house style, and screen other-type follow-ups for review before publishing.
+category: Media
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - message:assistant-msg-01a24f9b
+  - message:assistant-msg-01a24fd4-e6e8
+  - message:assistant-msg-01a24e88
+  - message:assistant-msg-312f0d62
+  measurement:
+    proxy_metric_id: objective_success_rate
+    success_criterion: In the next production batch after install, every flip to public sends its per-publish notification in the same run as the public flip even when the subtitle list flickers, with subtitle recheck reported separately. If no publish runs in the window, the result is inconclusive rather than a failure.
+    window_days: 30
+  needs_review: false
+  rationale: 'Handoff evidence shows #42 published at 11:52 on 2026-12-07 but the notification was missed until a 16:07 correction, and #44 published at 16:58 with a late notification because the finishing script treated subtitle list flicker as a stuck state. The alignment synthesis confirms the mechanism: publish verification must be separated from subtitle verification and rechecked independently. Reading the managed skill at revision 4405a15b65c7ea789f0a46bda3d758f43fa4609aab67f34b0effef3b107b2706 confirms it has a per-publish notification bullet and spaced re-read guidance for subtitle flicker, but no rule that sends the notification from the public state alone or reports publish and subtitle results separately, so a flicker can still block the notification. This update adds three bullets after the existing notification bullet to separate the two checks while preserving all existing guidance and learning metadata.'
+  review_after: 2027-01-06T11:23:31.259857+00:00
+  reviewed_at: 2026-12-07T11:23:31.259857+00:00
+  run_id: sirun_dcd861e66166435d96d5c5fde6d5cab5
