@@ -16,5 +16,7 @@
 
 - Apply a redrawn cover directly: on a draft via draft/update with the article-bucket URL, on a published archive via the cover-swap route above. Hand LO the zh_ files only when he asks to see them. A pending redraw swap never blocks draft review or publishing.
 
+- OWED-COVER FINISH CHECK (hard rule, added 2026-12-14 after q72 全能雷龙基地 BV182CUz7EeY published with the English original because prep's image-tool refusal left an owed redraw recorded in cover_note that nobody executed after publish — LO spotted it himself): when prep cannot finish the Chinese redraw, record the debt in the item's cover_note/checkpoint as owed, AND the finish step for that item must check for an owed cover before reporting done — execute the local fallback (inpaint + typeset) and the published-archive swap in the same finish, verify the public cover, and only then close the item. An owed cover left sitting after publish is a failed gate, not a note for later; never wait for LO to point at an English cover.
+
 - Verify any cover change the way the user sees it: the draft list thumbnail must actually render the new image. draft/view returning the expected cover field is not enough. A stored URL can still be a broken image, which is exactly how the new_dyn failure hid until the user saw his draft list. Confirm title, tid and season_id are unchanged after a cover-only update.
 

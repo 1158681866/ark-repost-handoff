@@ -77,7 +77,7 @@
 
 - Before you save a draft or submit, check the description again and confirm the YouTube link appears exactly once.
 
-- Pinned comments: when the source lists mods or skins, or has chapters, the finish step posts one combined pinned comment and deletes any superseded UP comment in the same operation. Open `pinned-comments.md` with `muse.read` for the format and cleanup rule.
+- Pinned comments: when the source lists mods or skins, or has chapters, the finish step posts one combined pinned comment and deletes any superseded UP comment in the same operation. Before reposting a supposedly missing comment segment, confirm its absence on spaced re-reads, because the comment list flickers. Open `pinned-comments.md` with `muse.read` for the format, flicker and cleanup rules.
 
 - File the video in its category collection (build collection for tutorials; each other-type category has its own, in the scope detail). Outside the standing production flow, show LO the exact copy before upload.
 
@@ -86,6 +86,8 @@
 - Open `submit-and-finish.md` with `muse.read` before any submit, subtitle attach, flip or finish script: it holds the endpoints, publish window, sequential gate, state rules, notification rule and run-budget checkpoint.
 
 - In short: private-first submit inside 08:00-24:00 Asia/Shanghai, attach subtitles at state -50, verify every gate, flip proven categories directly, notify LO immediately on the verified flip, and checkpoint long work for the next run instead of timing out.
+
+- RUN-BUDGET CLOCK (hard rule, 2026-12-15, after production runs kept timing out at the 3600s budget through 2026-12-14): a scheduled production run records its start time first and checks elapsed time before starting any new long operation. Do not start a new download, upload, transcription, settle wait or finish script after about 30 minutes elapsed, and close the run cleanly by about 45 minutes with checkpoint and summary written, even mid-item. The cap binds script-internal polling too: any finish or verify script a run launches must carry its own bounded wait (about 10 minutes total for settle, subtitle listing or comment listing) and exit resumable, never an open-ended sleep or re-read loop. One step per line per run means one step, not one whole item across both lines plus the watch. The checkpoint fields and resume rules are in `submit-and-finish.md`.
 
 ## Classify from content
 
@@ -140,6 +142,10 @@
 - Open `scope-and-standing-rules.md` with `muse.read` before classifying, circling, dispatching or publishing any other-type, new-release, new-author or BEY item: it holds the daily watch, fast track, category scope, collections, proven categories and LO's standing rules.
 
 - Open `draft-protocol-and-subtitles.md` with `muse.read` before building a draft or attaching subtitles, `covers.md` before any cover redraw or swap, and `pinned-comments.md` before the finish step of any publish.
+
+## Report counts
+
+- When you report how many published in a day or batch, list the items per line first, count each list, and check the parts sum to the total before sending. Keep tutorials, other-type and fast-track or follow-up counts separate with their counting basis, and never state a subtotal from memory that the list under it contradicts (on 2026-12-14 a daily report said other-type 4 and then listed 6).
 
 ## Available connectors
 
