@@ -87,7 +87,7 @@
 
 - In short: private-first submit inside 08:00-24:00 Asia/Shanghai, attach subtitles at state -50, verify every gate, flip proven categories directly, notify LO immediately on the verified flip, and checkpoint long work for the next run instead of timing out.
 
-- RUN-BUDGET CLOCK (hard rule, 2026-12-15, after production runs kept timing out at the 3600s budget through 2026-12-14): a scheduled production run records its start time first and checks elapsed time before starting any new long operation. Do not start a new download, upload, transcription, settle wait or finish script after about 30 minutes elapsed, and close the run cleanly by about 45 minutes with checkpoint and summary written, even mid-item. The cap binds script-internal polling too: any finish or verify script a run launches must carry its own bounded wait (about 10 minutes total for settle, subtitle listing or comment listing) and exit resumable, never an open-ended sleep or re-read loop. One step per line per run means one step, not one whole item across both lines plus the watch. The checkpoint fields and resume rules are in `submit-and-finish.md`.
+- RUN-BUDGET CLOCK (hard rule, 2026-12-15, after production runs kept timing out at the 3600s budget through 2026-12-14): a scheduled production run records its start time first and checks elapsed time before starting any new long operation. Do not start a new download, upload, transcription, settle wait or finish script after about 30 minutes elapsed, and close the run cleanly by about 45 minutes with checkpoint and summary written, even mid-item. The cap binds script-internal polling too: any finish or verify script a run launches must carry its own bounded wait (about 10 minutes total for settle, subtitle listing or comment listing) and exit resumable, never an open-ended sleep or re-read loop. One step per line per run means one step, not one whole item across both lines plus the watch. A run that flips an item public ends after that item's per-publish notification and checkpoint, and starts no other line's finish, download or prep in the same run, because a timed-out run that kept working after two flips on 2026-12-15 swallowed both notifications. The checkpoint fields and resume rules are in `submit-and-finish.md`.
 
 ## Classify from content
 
@@ -145,7 +145,7 @@
 
 ## Report counts
 
-- When you report how many published in a day or batch, list the items per line first, count each list, and check the parts sum to the total before sending. Keep tutorials, other-type and fast-track or follow-up counts separate with their counting basis, and never state a subtotal from memory that the list under it contradicts (on 2026-12-14 a daily report said other-type 4 and then listed 6).
+- When you report how many published in a day or batch, list the items per line first, count each list, and check the parts sum to the total before sending. Keep tutorials, other-type and fast-track or follow-up counts separate with their counting basis, and never state a subtotal from memory that the list under it contradicts (on 2026-12-14 a daily report said other-type 4 and then listed 6). Build the list from the live archive list reconciled against notifications actually sent, not from run logs alone, as `submit-and-finish.md` states. When the report names items awaiting LO's decision, re-present each with its link and choice in that message, as `scope-and-standing-rules.md` states.
 
 ## Available connectors
 
