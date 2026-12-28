@@ -20,3 +20,4 @@
 
 - Verify any cover change the way the user sees it: the draft list thumbnail must actually render the new image. draft/view returning the expected cover field is not enough. A stored URL can still be a broken image, which is exactly how the new_dyn failure hid until the user saw his draft list. Confirm title, tid and season_id are unchanged after a cover-only update.
 
+- WESTERN MINE COVER EXCEPTION (LO, 2026-11-19/21): q161 Etholdir 9oPHQyZdDSs 西部矿场 keeps Etholdir's original thumbnail as its cover. Do not redraw its English text into Chinese and do not record an owed-cover debt for it; the owed-cover finish check does not apply to this item.
